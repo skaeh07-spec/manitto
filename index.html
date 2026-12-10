@@ -147,7 +147,7 @@ for (let i = 0; i < 18; i++) {
   document.body.append(s);
 }
 
-function top(showUser) {
+function topBar(showUser) {
   return h("div", { class: "top" },
     h("div", { style: "font-size:34px" }, "🎄"),
     h("h1", {}, "크리스마스 마니또"),
@@ -157,7 +157,7 @@ function top(showUser) {
 function showError(e) {
   console.error(e);
   const msg = String(e && e.message || e);
-  app.replaceChildren(top(false), h("div", { class: "card" },
+  app.replaceChildren(topBar(false), h("div", { class: "card" },
     h("h3", {}, "문제가 생겼어 😢"),
     h("p", { class: "muted" }, msg),
     msg.includes("permission") ? h("p", {}, "Firebase 콘솔에서 Firestore 규칙을 확인해줘.") : null,
@@ -172,7 +172,7 @@ let tab = "manitto", selDay = Math.max(lastIdx, 0), started = false;
 
 function init() {
   if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("여기")) {
-    app.replaceChildren(top(false), h("div", { class: "card" },
+    app.replaceChildren(topBar(false), h("div", { class: "card" },
       h("h3", {}, "설정이 아직 안 됐어"),
       h("p", {}, "index.html 맨 위 firebaseConfig에 Firebase 설정값을 붙여넣어줘.")));
     return;
@@ -189,7 +189,7 @@ function logout() {
 
 // ===== 로그인 =====
 function renderLogin() {
-  app.replaceChildren(top(false), h("div", { class: "card" },
+  app.replaceChildren(topBar(false), h("div", { class: "card" },
     h("h2", { class: "center" }, "너는 누구야?"),
     h("div", { class: "grid" }, PLAYERS.map(p => h("button", { class: "btn ghost", onclick: () => pickName(p) }, p)))));
 }
@@ -227,7 +227,7 @@ async function pickName(p) {
       showError(e);
     }
   });
-  app.replaceChildren(top(false), h("div", { class: "card" },
+  app.replaceChildren(topBar(false), h("div", { class: "card" },
     h("h2", {}, isNew ? p + ", 처음이네! 비밀번호 정해줘" : p + ", 비밀번호 입력해줘"),
     isNew ? h("p", { class: "muted" }, "다른 사람이 네 마니또 못 보게 막는 용도야. 꼭 기억해!") : null,
     pin, pin2, err, go,
@@ -263,7 +263,7 @@ const giverOf = r => PLAYERS.find(g => targetOf(g) === r) || null;
 
 // ===== 메인 =====
 async function start() {
-  app.replaceChildren(top(false), h("div", { class: "card center" }, "불러오는 중... 🎄"));
+  app.replaceChildren(topBar(false), h("div", { class: "card center" }, "불러오는 중... 🎄"));
   try { await ensureDraw(); } catch (e) { showError(e); return; }
   db.collection("game").doc("draw").onSnapshot(s => {
     const prevId = draw && draw.id;
@@ -291,7 +291,7 @@ function renderMain() {
   const foot = params.get("admin") === "1" && me === ADMIN
     ? h("div", { class: "foot" }, h("button", { class: "btn ghost", onclick: resetAll }, "⚠️ 전부 초기화 (테스트용)"))
     : null;
-  app.replaceChildren(top(true), nav, h("div", { id: "content" }, renderTab()), foot);
+  app.replaceChildren(topBar(true), nav, h("div", { id: "content" }, renderTab()), foot);
   live();
 }
 function rerenderTab() {
