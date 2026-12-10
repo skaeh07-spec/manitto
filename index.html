@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>크리스마스 마니또 🎄</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: linear-gradient(180deg, #0f3d2e 0%, #0a2a20 100%); color: #1d1d1f; min-height: 100vh; overflow-x: hidden; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 70px; position: relative; z-index: 1; }
+  .top { color: #fff; text-align: center; margin-bottom: 10px; }
+  .top h1 { margin: 6px 0 2px; font-size: 26px; }
+  .top .sub { font-size: 13px; opacity: .8; }
+  .top .sub button { background: none; border: 0; color: #ffd9a0; text-decoration: underline; font-size: 13px; cursor: pointer; }
+  .card { background: #fffaf3; border-radius: 18px; padding: 18px; margin: 12px 0; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .card h2 { margin: 4px 0 12px; font-size: 20px; line-height: 1.4; }
+  .card h3 { margin: 4px 0 8px; font-size: 16px; }
+  .center { text-align: center; }
+  .muted { color: #888; font-size: 13px; }
+  .btn { background: #c8102e; color: #fff; border: 0; border-radius: 12px; padding: 12px 16px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .btn.ghost { background: #ece6dc; color: #333; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; }
+  .tab { flex: 1; background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 12px; padding: 10px 6px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+  .tab.on { background: #fff; color: #0f3d2e; font-weight: 700; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+  .chip { padding: 6px 11px; border-radius: 999px; border: 1px solid #ddd; background: #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .chip.on { background: #0f3d2e; color: #fff; border-color: #0f3d2e; }
+  textarea, input { width: 100%; border-radius: 12px; border: 1px solid #ddd; padding: 11px; font-size: 16px; font-family: inherit; background: #fff; margin-bottom: 10px; }
+  textarea { min-height: 84px; resize: vertical; }
+  .gift { font-size: 100px; cursor: pointer; user-select: none; display: inline-block; }
+  .shake { animation: shake .22s infinite; }
+  @keyframes shake { 0% { transform: rotate(-9deg) scale(1.05); } 50% { transform: rotate(9deg) scale(1.1); } 100% { transform: rotate(-9deg) scale(1.05); } }
+  .pop { animation: pop .5s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+  .big { font-size: 42px; font-weight: 800; color: #c8102e; margin: 8px 0; }
+  .blur { filter: blur(12px); cursor: pointer; transition: filter .2s; }
+  .ans { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 8px 0; border: 1px solid #eee; }
+  .ans b { color: #0f3d2e; }
+  .ans p { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .score { padding: 10px 0; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .score.on { background: #c8102e; color: #fff; border-color: #c8102e; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .row:last-child { border-bottom: 0; }
+  .win { background: #fff3c4; border-radius: 12px; padding: 12px; text-align: center; font-weight: 700; margin-bottom: 8px; }
+  .err { color: #c8102e; font-size: 14px; min-height: 18px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; z-index: 10; }
+  .snow { position: fixed; top: -20px; color: #fff; opacity: .7; pointer-events: none; z-index: 0; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh); } }
+  ul.rules { padding-left: 20px; margin: 8px 0; line-height: 1.7; }
+  .foot { text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== 1) 여기에 Firebase 설정 붙여넣기 =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAxOC6d_Ii-vodkO9fjJTKsCdieaT3c3jU",
+  authDomain: "manitto-6a3c7.firebaseapp.com",
+  projectId: "manitto-6a3c7",
+  storageBucket: "manitto-6a3c7.firebasestorage.app",
+  messagingSenderId: "66356692379",
+  appId: "1:66356692379:web:c5ccbca17d75e480c24d3e"
+};
+
+// ===== 2) 게임 설정 =====
+const PLAYERS = ["도건", "건희", "미가", "은서", "지우", "서현", "현서"];
+const ADMIN = "도건";          // ?admin=1 로 들어오면 초기화 버튼 보임
+const START = "2026-12-10";    // 1일차 질문 날짜
+const XMAS  = "2026-12-25";    // 마니또 공개 + 투표 날짜
+const QUESTIONS = [
+  "요즘 제일 자주 쓰는 물건은 뭐야?",
+  "제일 좋아하는 색깔은?",
+  "최근에 갖고 싶었는데 아직 안 산 거 있어?",
+  "제일 좋아하는 간식이나 음식은?",
+  "요즘 빠져 있는 취미는?",
+  "지금까지 받은 선물 중에 제일 기억에 남는 건?",
+  "실용적인 선물 vs 감성적인 선물, 뭐가 더 좋아?",
+  "겨울에 꼭 필요한 거 하나만 꼽는다면?",
+  "커피, 차, 음료 취향 알려줘!",
+  "좋아하는 캐릭터나 브랜드 있어?",
+  "방이나 책상에 하나 더 두고 싶은 물건은?",
+  "요즘 자주 듣는 음악이나 보는 콘텐츠는?",
+  "좋아하는 향기 있어? (향수, 캔들, 핸드크림 등)",
+  "이건 진짜 받기 싫다! 하는 선물은?",
+  "마지막 날! 너의 마니또에게 힌트 한마디 🎅"
+];
+
+// ===== 아래는 건드리지 않아도 됨 =====
+const params = new URLSearchParams(location.search);
+const pad = n => String(n).padStart(2, "0");
+function todayStr() {
+  const o = params.get("date");
+  if (o && /^\d{4}-\d{2}-\d{2}$/.test(o)) return o;
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+const dayKeyOf = i => new Date(Date.parse(START + "T00:00:00Z") + i * 86400000).toISOString().slice(0, 10);
+const labelOf = key => Number(key.slice(5, 7)) + "월 " + Number(key.slice(8, 10)) + "일";
+const TODAY = todayStr();
+const todayIdx = dayDiff(START, TODAY);
+const lastIdx = Math.min(todayIdx, QUESTIONS.length - 1);
+const isXmas = TODAY >= XMAS;
+
+const app = document.getElementById("app");
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) {
+    if (k == null || k === false) continue;
+    e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return e;
+}
+function toast(msg) {
+  const t = h("div", { class: "toast" }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 1800);
+}
+async function sha(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const enc = s => btoa(unescape(encodeURIComponent(s))).split("").reverse().join("");
+const dec = s => decodeURIComponent(escape(atob(s.split("").reverse().join(""))));
+
+// 눈 내리기
+for (let i = 0; i < 18; i++) {
+  const s = h("div", { class: "snow" }, "❄");
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.fontSize = 8 + Math.random() * 14 + "px";
+  s.style.animationDuration = 8 + Math.random() * 10 + "s";
+  s.style.animationDelay = -Math.random() * 15 + "s";
+  document.body.append(s);
+}
+
+function top(showUser) {
+  return h("div", { class: "top" },
+    h("div", { style: "font-size:34px" }, "🎄"),
+    h("h1", {}, "크리스마스 마니또"),
+    showUser && me ? h("div", { class: "sub" }, me + "(으)로 들어옴 · ",
+      h("button", { onclick: logout }, "로그아웃")) : h("div", { class: "sub" }, "12월 25일까지 몰래 선물 준비하기"));
+}
+function showError(e) {
+  console.error(e);
+  const msg = String(e && e.message || e);
+  app.replaceChildren(top(false), h("div", { class: "card" },
+    h("h3", {}, "문제가 생겼어 😢"),
+    h("p", { class: "muted" }, msg),
+    msg.includes("permission") ? h("p", {}, "Firebase 콘솔에서 Firestore 규칙을 확인해줘.") : null,
+    h("button", { class: "btn ghost", onclick: () => location.reload() }, "새로고침")));
+}
+
+// ===== 상태 =====
+let db = null;
+let me = localStorage.getItem("manitto_me");
+let draw = null, answers = {}, votes = {};
+let tab = "manitto", selDay = Math.max(lastIdx, 0), started = false;
+
+function init() {
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("여기")) {
+    app.replaceChildren(top(false), h("div", { class: "card" },
+      h("h3", {}, "설정이 아직 안 됐어"),
+      h("p", {}, "index.html 맨 위 firebaseConfig에 Firebase 설정값을 붙여넣어줘.")));
+    return;
+  }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  if (me && PLAYERS.includes(me)) start(); else renderLogin();
+}
+
+function logout() {
+  localStorage.removeItem("manitto_me");
+  location.reload();
+}
+
+// ===== 로그인 =====
+function renderLogin() {
+  app.replaceChildren(top(false), h("div", { class: "card" },
+    h("h2", { class: "center" }, "너는 누구야?"),
+    h("div", { class: "grid" }, PLAYERS.map(p => h("button", { class: "btn ghost", onclick: () => pickName(p) }, p)))));
+}
+
+async function pickName(p) {
+  let snap;
+  try { snap = await db.collection("users").doc(p).get(); } catch (e) { showError(e); return; }
+  const isNew = !snap.exists;
+  const pin = h("input", { type: "password", inputmode: "numeric", maxlength: "4", placeholder: "비밀번호 숫자 4자리" });
+  const pin2 = isNew ? h("input", { type: "password", inputmode: "numeric", maxlength: "4", placeholder: "한 번 더" }) : null;
+  const err = h("div", { class: "err" });
+  const go = h("button", { class: "btn" }, isNew ? "시작하기" : "들어가기");
+  go.addEventListener("click", async () => {
+    err.textContent = "";
+    if (!/^\d{4}$/.test(pin.value)) { err.textContent = "숫자 4자리로 해줘"; return; }
+    go.disabled = true;
+    try {
+      const hash = await sha(p + ":" + pin.value);
+      if (isNew) {
+        if (pin.value !== pin2.value) { err.textContent = "두 비밀번호가 달라"; go.disabled = false; return; }
+        const ref = db.collection("users").doc(p);
+        await db.runTransaction(async t => {
+          const s = await t.get(ref);
+          if (s.exists) throw new Error("taken");
+          t.set(ref, { pinHash: hash, joinedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+      } else if (snap.data().pinHash !== hash) {
+        err.textContent = "비밀번호가 틀렸어"; go.disabled = false; return;
+      }
+      me = p;
+      localStorage.setItem("manitto_me", p);
+      start();
+    } catch (e) {
+      if (e.message === "taken") { err.textContent = "방금 누가 이 이름으로 가입했어. 다시 골라줘"; go.disabled = false; return; }
+      showError(e);
+    }
+  });
+  app.replaceChildren(top(false), h("div", { class: "card" },
+    h("h2", {}, isNew ? p + ", 처음이네! 비밀번호 정해줘" : p + ", 비밀번호 입력해줘"),
+    isNew ? h("p", { class: "muted" }, "다른 사람이 네 마니또 못 보게 막는 용도야. 꼭 기억해!") : null,
+    pin, pin2, err, go,
+    h("div", { style: "height:8px" }),
+    h("button", { class: "btn ghost", onclick: renderLogin }, "뒤로")));
+  pin.focus();
+}
+
+// ===== 뽑기 =====
+function makePairs() {
+  let arr;
+  do {
+    arr = [...PLAYERS];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  } while (arr.some((r, i) => r === PLAYERS[i]));
+  const pairs = {};
+  PLAYERS.forEach((g, i) => pairs[g] = enc(arr[i]));
+  return pairs;
+}
+async function ensureDraw() {
+  const ref = db.collection("game").doc("draw");
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (s.exists) return;
+    t.set(ref, { pairs: makePairs(), id: Math.random().toString(36).slice(2), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+  });
+}
+const targetOf = g => draw && draw.pairs[g] ? dec(draw.pairs[g]) : null;
+const giverOf = r => PLAYERS.find(g => targetOf(g) === r) || null;
+
+// ===== 메인 =====
+async function start() {
+  app.replaceChildren(top(false), h("div", { class: "card center" }, "불러오는 중... 🎄"));
+  try { await ensureDraw(); } catch (e) { showError(e); return; }
+  db.collection("game").doc("draw").onSnapshot(s => {
+    const prevId = draw && draw.id;
+    draw = s.exists ? s.data() : null;
+    if (!draw) { logout(); return; }
+    if (!started || prevId !== draw.id) { started = true; renderMain(); }
+  }, showError);
+  db.collection("answers").onSnapshot(s => {
+    answers = {};
+    s.forEach(d => answers[d.id] = d.data());
+    live();
+  }, showError);
+  db.collection("votes").onSnapshot(s => {
+    votes = {};
+    s.forEach(d => votes[d.id] = d.data());
+    live();
+  }, showError);
+}
+
+const TABS = [["manitto", "🎁 마니또"], ["questions", "💬 질문"], ["hints", "🔍 힌트"], ["xmas", "🎅 25일"]];
+function renderMain() {
+  if (!started) return;
+  const nav = h("div", { class: "tabs" }, TABS.map(([k, label]) =>
+    h("button", { class: "tab" + (tab === k ? " on" : ""), onclick: () => { tab = k; renderMain(); } }, label)));
+  const foot = params.get("admin") === "1" && me === ADMIN
+    ? h("div", { class: "foot" }, h("button", { class: "btn ghost", onclick: resetAll }, "⚠️ 전부 초기화 (테스트용)"))
+    : null;
+  app.replaceChildren(top(true), nav, h("div", { id: "content" }, renderTab()), foot);
+  live();
+}
+function rerenderTab() {
+  const c = document.getElementById("content");
+  if (c) { c.replaceChildren(renderTab()); live(); }
+}
+function renderTab() {
+  if (tab === "manitto") return tabManitto();
+  if (tab === "questions") return tabQuestions();
+  if (tab === "hints") return tabHints();
+  return tabXmas();
+}
+function live() {
+  if (tab === "questions") fillOthers();
+  else if (tab === "hints") { const c = document.getElementById("content"); if (c) c.replaceChildren(tabHints()); }
+  else if (tab === "xmas") fillResults();
+}
+
+// --- 마니또 탭
+function tabManitto() {
+  const t = targetOf(me);
+  const key = "rv_" + me + "_" + draw.id;
+  if (localStorage.getItem(key) !== "1") {
+    const gift = h("div", { class: "gift" }, "🎁");
+    const open = () => {
+      if (gift.classList.contains("shake")) return;
+      gift.classList.add("shake");
+      setTimeout(() => { localStorage.setItem(key, "1"); rerenderTab(); }, 1400);
+    };
+    gift.addEventListener("click", open);
+    return h("div", { class: "card center" },
+      h("h2", {}, "너의 마니또는...?"), gift,
+      h("p", {}, "선물 상자를 눌러서 확인해!"),
+      h("p", { class: "muted" }, "옆에 사람 있으면 화면 가려 🤫"));
+  }
+  const name = h("span", { class: "blur", title: "눌러서 보기/가리기" }, t);
+  name.addEventListener("click", () => name.classList.toggle("blur"));
+  return h("div", {},
+    h("div", { class: "card center pop" },
+      h("p", {}, "너의 마니또는"),
+      h("div", { class: "big" }, name),
+      h("p", { class: "muted" }, "이름 눌러서 보기 / 가리기"),
+      h("p", {}, "크리스마스까지 몰래 선물을 준비해줘!"),
+      h("button", { class: "btn", onclick: () => { tab = "hints"; renderMain(); } }, "힌트 보러 가기 🔍")),
+    h("div", { class: "card" },
+      h("h3", {}, "진행 방식"),
+      h("ul", { class: "rules" },
+        h("li", {}, "매일 질문이 하나씩 올라와. 다들 답해줘"),
+        h("li", {}, "답변 보고 마니또 취향 파악해서 선물 준비"),
+        h("li", {}, "12월 25일: 마니또 공개 + 받은 선물 만족도 투표"),
+        h("li", {}, "만족도 1등은 다같이 모은 돈으로 기프티카드 🏆"))));
+}
+
+// --- 질문 탭
+function tabQuestions() {
+  if (todayIdx < 0) return h("div", { class: "card center" }, "질문은 " + labelOf(START) + "부터 시작해!");
+  const chips = h("div", { class: "chips" });
+  for (let i = lastIdx; i >= 0; i--) {
+    const done = !!answers[dayKeyOf(i) + "__" + me];
+    chips.append(h("button", { class: "chip" + (selDay === i ? " on" : ""),
+      onclick: () => { selDay = i; rerenderTab(); } }, (i + 1) + "일차" + (done ? " ✓" : "")));
+  }
+  const key = dayKeyOf(selDay);
+  const mine = answers[key + "__" + me];
+  const ta = h("textarea", { placeholder: "답변 적기" });
+  ta.value = mine ? mine.text : "";
+  const save = h("button", { class: "btn" }, mine ? "수정하기" : "저장하기");
+  save.addEventListener("click", async () => {
+    const text = ta.value.trim();
+    if (!text) { toast("답변을 적어줘"); return; }
+    if (text.length > 500) { toast("500자까지만 돼"); return; }
+    save.disabled = true;
+    try {
+      await db.collection("answers").doc(key + "__" + me).set({
+        day: key, idx: selDay, name: me, text, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      toast("저장했어! ✓");
+      rerenderTab();
+    } catch (e) { save.disabled = false; toast("저장 실패: " + e.message); }
+  });
+  return h("div", {},
+    chips,
+    h("div", { class: "card" },
+      h("div", { class: "muted" }, (selDay + 1) + "일차 · " + labelOf(key) + (selDay === todayIdx ? " (오늘)" : "")),
+      h("h2", {}, QUESTIONS[selDay]),
+      ta, save),
+    todayIdx >= QUESTIONS.length ? h("p", { class: "center", style: "color:#fff" }, "질문은 다 끝났어! 크리스마스에 만나 🎄") : null,
+    h("div", { class: "card", id: "others" }));
+}
+function fillOthers() {
+  const el = document.getElementById("others");
+  if (!el) return;
+  const key = dayKeyOf(selDay);
+  const done = PLAYERS.filter(p => answers[key + "__" + p]);
+  const notYet = PLAYERS.filter(p => !answers[key + "__" + p]);
+  el.replaceChildren(
+    h("h3", {}, "다들 뭐라고 했나 (" + done.length + "/" + PLAYERS.length + ")"),
+    done.map(p => h("div", { class: "ans" }, h("b", {}, p), h("p", {}, answers[key + "__" + p].text))),
+    notYet.length ? h("p", { class: "muted" }, "아직 안 한 사람: " + notYet.join(", ")) : null);
+}
+
+// --- 힌트 탭
+function tabHints() {
+  const t = targetOf(me);
+  if (localStorage.getItem("rv_" + me + "_" + draw.id) !== "1")
+    return h("div", { class: "card center" }, h("p", {}, "먼저 마니또 탭에서 선물 상자를 열어줘 🎁"));
+  if (todayIdx < 0) return h("div", { class: "card center" }, "아직 질문이 없어");
+  const items = [];
+  for (let i = lastIdx; i >= 0; i--) {
+    const a = answers[dayKeyOf(i) + "__" + t];
+    items.push(h("div", { class: "ans" },
+      h("div", { class: "muted" }, (i + 1) + "일차 · " + QUESTIONS[i]),
+      h("p", {}, a ? a.text : "— 아직 답 안 함")));
+  }
+  return h("div", { class: "card" }, h("h3", {}, "🔍 " + t + "의 답변 모음"), items);
+}
+
+// --- 크리스마스 탭
+function tabXmas() {
+  if (!isXmas) {
+    return h("div", { class: "card center" },
+      h("div", { class: "big" }, "D-" + dayDiff(TODAY, XMAS)),
+      h("p", {}, "12월 25일에 여기서 마니또가 공개되고"),
+      h("p", {}, "받은 선물 만족도 투표가 열려!"),
+      h("p", { class: "muted" }, "만족도 1등 선물을 준 사람 = 기프티카드 🏆"));
+  }
+  const giver = giverOf(me);
+  const myVote = votes[me];
+  let score = myVote ? myVote.score : 0;
+  const btns = [];
+  for (let n = 1; n <= 10; n++) {
+    btns.push(h("button", { class: "score" + (score === n ? " on" : ""), onclick: e => {
+      score = n;
+      btns.forEach(b => b.classList.remove("on"));
+      e.currentTarget.classList.add("on");
+    } }, n));
+  }
+  const comment = h("input", { placeholder: "한마디 (선택)", maxlength: "100" });
+  comment.value = myVote && myVote.comment ? myVote.comment : "";
+  const send = h("button", { class: "btn" }, myVote ? "투표 수정하기" : "투표하기");
+  send.addEventListener("click", async () => {
+    if (!score) { toast("점수를 골라줘"); return; }
+    send.disabled = true;
+    try {
+      await db.collection("votes").doc(me).set({
+        score, comment: comment.value.trim().slice(0, 100), giver,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      toast("투표 완료! 🎉");
+      send.textContent = "투표 수정하기";
+    } catch (e) { toast("실패: " + e.message); }
+    send.disabled = false;
+  });
+  return h("div", {},
+    h("div", { class: "card" },
+      h("h3", {}, "🎉 마니또 공개!"),
+      PLAYERS.map(g => h("div", { class: "row" }, h("span", {}, h("b", {}, g), " → ", targetOf(g)), h("span", {}, "🎁")))),
+    h("div", { class: "card" },
+      h("h3", {}, "내가 받은 선물 만족도"),
+      h("p", {}, "너한테 선물 준 사람: ", h("b", {}, giver)),
+      h("div", { class: "scores" }, btns),
+      comment, send),
+    h("div", { class: "card", id: "results" }));
+}
+function fillResults() {
+  const el = document.getElementById("results");
+  if (!el) return;
+  const voted = PLAYERS.filter(p => votes[p]);
+  if (voted.length < PLAYERS.length) {
+    el.replaceChildren(
+      h("h3", {}, "투표 현황 " + voted.length + "/" + PLAYERS.length),
+      h("p", { class: "muted" }, "다 끝나면 결과가 공개돼!"),
+      h("p", {}, "아직 안 한 사람: " + PLAYERS.filter(p => !votes[p]).join(", ")));
+    return;
+  }
+  const rows = PLAYERS.map(r => ({ receiver: r, giver: giverOf(r), score: votes[r].score, comment: votes[r].comment }))
+    .sort((a, b) => b.score - a.score);
+  const best = rows[0].score;
+  const winners = rows.filter(x => x.score === best).map(x => x.giver);
+  el.replaceChildren(
+    h("h3", {}, "🏆 결과"),
+    h("div", { class: "win" }, winners.join(", ") + (winners.length > 1 ? " 공동 1등! (단톡에서 정하기)" : " 기프티카드 획득!")),
+    rows.map(x => h("div", { class: "row" },
+      h("div", {}, h("b", {}, x.giver), " → ", x.receiver,
+        x.comment ? h("div", { class: "muted" }, "“" + x.comment + "”") : null),
+      h("b", {}, x.score + "점"))));
+}
+
+// ===== 테스트용 초기화 =====
+async function resetAll() {
+  if (!confirm("뽑기, 가입, 답변, 투표 전부 지울까? 되돌릴 수 없어")) return;
+  if (!confirm("진짜로?")) return;
+  try {
+    for (const col of ["answers", "votes", "users", "game"]) {
+      const s = await db.collection(col).get();
+      const batch = db.batch();
+      s.forEach(d => batch.delete(d.ref));
+      await batch.commit();
+    }
+    localStorage.clear();
+    location.href = location.pathname;
+  } catch (e) { showError(e); }
+}
+
+init();
+</script>
+</body>
+</html>
